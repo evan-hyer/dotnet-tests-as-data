@@ -31,7 +31,7 @@ Use integer cents from 1 to 100000 and whole minutes from 0 to 44640. Outside th
 
 The CSV uses simple unquoted fields and unique case names. On rejected requests invalid and 0 are runner labels for a 400 problem response. This sample omits subscriber records, authorization, outage verification and payment processing.
 
-[Explore the Salesforce implementation](https://github.com/evan-hyer/salesforce-tests-as-data) of the same 14 examples.
+[Explore the Salesforce example](https://github.com/evan-hyer/salesforce-tests-as-data) to see how Service Cloud agents transfer Cases to Tier 2 and keep customer callbacks on their own task lists.
 
 ## Reuse the agent skill
 
