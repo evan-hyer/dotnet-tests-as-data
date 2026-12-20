@@ -1,0 +1,18 @@
+name: Credit examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Relay.slnx
+      - run: |
+          dotnet run --no-build --project Web --urls http://127.0.0.1:5080 &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:5080/health
+          dotnet run --no-build --project Checks

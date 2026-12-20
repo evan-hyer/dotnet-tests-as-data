@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay · LTE service credits</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f1;color:#102f32;font:16px/1.5 system-ui}
+main{max-width:920px;margin:7vh auto;padding:24px}header{font-weight:750;letter-spacing:.1em}
+header span{color:#08745d}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.05em;margin:32px 0 20px}
+section{display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:22px;overflow:hidden}
+form,aside{padding:clamp(24px,4vw,44px)}label{display:block;font-weight:600;margin-bottom:20px}
+input[type=number],button{display:block;width:100%;font:inherit;border:1px solid #a9bdbb;border-radius:9px;padding:12px;margin-top:7px}
+button{background:#076950;color:white;cursor:pointer;font-weight:700}button:hover{background:#055240}
+aside{background:#103739;color:white}output{display:block;color:#adf6ca;font-size:56px;letter-spacing:-.05em;font-weight:700}
+footer{margin-top:20px;color:#456563}hr{border:0;border-top:1px solid #467070;margin:28px 0}
+@media(max-width:660px){section{grid-template-columns:1fr}main{margin:0 auto}}
+</style>
+<main>
+<header><span>▂▄▆█</span> RELAY &nbsp; / &nbsp; LTE SUPPORT</header>
+<h1>Service credit estimate</h1>
+<section>
+<form>
+<label>Monthly fee (USD)<input name="fee" type="number" min="0.01" max="1000" step="0.01" value="50.00" required></label>
+<label>Outage duration (minutes)<input name="minutes" type="number" min="0" max="44640" value="240" required></label>
+<label><input name="planned" type="checkbox"> Scheduled maintenance</label>
+<button>Calculate credit</button>
+</form>
+<aside aria-live="polite">Estimated credit<output>—</output><p id="reason">Enter the details to get a quote.</p>
+<hr>Unplanned outages qualify for 10% at one hour and 25% at four hours. The maximum credit is $20.</aside>
+</section>
+<footer>Training policy · One incident per estimate · No credit will be issued.</footer>
+</main>
+<script>
+const form = document.querySelector('form'), amount = document.querySelector('output'), reason = document.querySelector('#reason');
+const labels = {maintenance:'Scheduled maintenance is excluded.',belowMinimum:'The outage lasted less than one hour.',standard:'Standard credit · 10% of monthly fee',extended:'Extended credit · 25% of monthly fee',capped:'The $20 limit applies.'};
+let version = 0;
+form.oninput = () => { version++; amount.value = '—'; reason.textContent = 'Calculate to update the estimate.'; };
+form.onsubmit = async event => {
+  event.preventDefault();
+  const id = ++version;
+  reason.textContent = 'Calculating…';
+  amount.value = '—';
+  try {
+    const response = await fetch('/api/credits', {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({feeCents:Math.round(form.fee.valueAsNumber*100),minutes:form.minutes.valueAsNumber,planned:form.planned.checked})});
+    if (!response.ok) throw Error();
+    const quote = await response.json();
+    if (id !== version) return;
+    amount.value = '$'+(quote.creditCents/100).toFixed(2);
+    reason.textContent = labels[quote.reason];
+  } catch { if (id === version) reason.textContent = 'Unable to calculate. Check the values and try again.'; }
+};
+</script></html>

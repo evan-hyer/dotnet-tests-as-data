@@ -1,0 +1,4 @@
+interface:
+  display_name: "ASP.NET Core Tests as Data"
+  short_description: "Build data-driven HTTP tests for ASP.NET Core"
+  default_prompt: "Use $dotnet-tests-as-data to turn our shipping policy into executable examples and verify the threshold cases."
